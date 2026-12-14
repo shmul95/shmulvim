@@ -1,20 +1,20 @@
 { config, lib, ... }:
 let
-  # Re-import the nvf helper library you need
+  # nvf's mkMappingOption now takes (pluginName: description: default: ...).
   inherit (lib.nvim.binds) mkMappingOption mkKeymap;
   inherit (lib.modules) mkIf;
 in {
-  # 1. Define the new 'clearMarks' option in the existing namespace
   options.vim.navigation.harpoon.mappings = {
-    clearMarks = mkMappingOption "Clear all marks [Harpoon]" "<leader>c";
+    clearMarks = mkMappingOption "Harpoon" "Clear all marks [Harpoon]" "<leader>c";
   };
 
-  # 2. Add the implementation logic
   config = mkIf config.vim.navigation.harpoon.enable {
     vim.lazy.plugins.harpoon = {
       keys = [
-        (mkKeymap "n" config.vim.navigation.harpoon.mappings.clearMarks 
-          "<Cmd>lua require('harpoon.mark').clear_all()<CR>" 
+        (mkKeymap "n"
+          config.vim.navigation.harpoon.mappings.clearMarks
+          # harpoon2 list API (the harpoon v1 mark module is gone).
+          "<Cmd>lua require('harpoon'):list():clear()<CR>"
           { desc = "Clear Marks [Harpoon]"; })
       ];
     };

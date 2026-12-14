@@ -189,7 +189,7 @@ let
 
   shmulvimPackage =
     (nvf.lib.neovimConfiguration {
-      inherit pkgs;
+      pkgs = pkgs.extend (import ./nix/asm-lsp-overlay.nix);
       modules = nvfModules;
     }).neovim;
 

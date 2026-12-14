@@ -10,7 +10,7 @@
   outputs = { self, nixpkgs, flake-utils, nvf, ... }:
     flake-utils.lib.eachDefaultSystem (system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
+        pkgs = nixpkgs.legacyPackages.${system}.extend (import ./nix/asm-lsp-overlay.nix);
         shmulvim =
           (nvf.lib.neovimConfiguration {
             inherit pkgs;
