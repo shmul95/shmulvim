@@ -18,7 +18,6 @@
               ./nix/config.nix
               ./nix/theme.nix
 
-              ./nix/lazygit.nix
               ./nix/harpoon.nix
               ./nix/telescope.nix
               ./nix/treesitter.nix

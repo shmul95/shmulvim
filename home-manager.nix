@@ -283,7 +283,7 @@ in {
     };
 
     lazygit = {
-      enable    = mkOption { type = types.bool; default = true; };
+      enable    = mkOption { type = types.bool; default = false; };
       keymap    = mkOption { type = types.str;  default = "<leader>g"; };
       direction = mkOption {
         type    = types.enum [ "float" "horizontal" "vertical" ];
