@@ -270,10 +270,10 @@ in {
         type    = types.listOf (types.enum [
           "nix" "python" "clang" "rust" "bash" "assembly" "haskell"
         ]);
-        default = [ "nix" "python" "clang" "rust" "bash" "assembly" ];
+        default = [ "nix" "python" "clang" "rust" "bash" ];
         description = ''
           Programming languages to enable (LSP + treesitter).
-          Note: haskell pulls ~13 GB of HLS toolchain — omit unless needed.
+          Note: haskell pulls ~13 GB of HLS toolchain, and assembly (asm-lsp) is off by default; add either per host/project when needed.
         '';
       };
       enableTreesitter = mkOption {
