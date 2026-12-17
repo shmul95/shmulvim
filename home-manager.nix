@@ -191,7 +191,7 @@ let
   };
 
   nvfModules =
-    [ coreModule themeModule treesitterModule ]
+    [ coreModule themeModule treesitterModule ./nix/smart-splits.nix ]
     ++ optional cfg.lazygit.enable  lazygitModule
     ++ optional cfg.harpoon.enable  harpoonModule
     ++ optional cfg.harpoon.enable  harpoonExtensionModule

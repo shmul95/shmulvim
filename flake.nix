@@ -23,6 +23,7 @@
               ./nix/treesitter.nix
               ./nix/gitsigns.nix
               ./nix/snacks.nix
+              ./nix/smart-splits.nix
 
               # wanted to use it but can't figure out how
               # ./nix/monokai.nix 
