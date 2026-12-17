@@ -34,6 +34,21 @@ in
     };
   };
 
+  # Insert mode: Alt+hjkl leaves insert mode first, then moves (an unmapped
+  # <M-x> would otherwise act as <Esc>x and only nudge the cursor).
+  vim.keymaps = map (d: {
+    mode = "i";
+    key = "<A-${d.key}>";
+    action = "<Esc><Cmd>lua require('smart-splits').move_cursor_${d.dir}()<CR>";
+    silent = true;
+    desc = "Leave insert mode, then focus ${d.dir} [smart-splits]";
+  }) [
+    { key = "h"; dir = "left"; }
+    { key = "j"; dir = "down"; }
+    { key = "k"; dir = "up"; }
+    { key = "l"; dir = "right"; }
+  ];
+
   # Must be on the runtimepath so `require("smart-splits-backend-tmux")` resolves.
   vim.extraPlugins.smart-splits-backend-tmux.package = backendTmux;
 }
