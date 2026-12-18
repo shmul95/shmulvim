@@ -5,9 +5,18 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
     nvf.url = "github:notashelf/nvf";
+    djinn = {
+      url = "github:shmul95/djinn.nvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Checks-only: evaluates the module in tests/djinn-tree.nix; not used by the module itself.
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, flake-utils, nvf, ... }:
+  outputs = { self, nixpkgs, flake-utils, nvf, djinn, home-manager, ... }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system}.extend (import ./nix/asm-lsp-overlay.nix);
@@ -31,9 +40,12 @@
               ./nix/harpoon-extension.nix
             ];
           }).neovim;
-      in { packages.default = shmulvim; }
+      in {
+        packages.default = shmulvim;
+        checks.djinn-tree = import ./tests/djinn-tree.nix { inherit self pkgs home-manager; };
+      }
     )
     // {
-      homeManagerModules.default = import ./home-manager.nix { inherit nvf; };
+      homeManagerModules.default = import ./home-manager.nix { inherit nvf; djinnModule = djinn.homeManagerModules.default; };
     };
 }

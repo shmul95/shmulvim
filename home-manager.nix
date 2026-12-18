@@ -1,9 +1,9 @@
-{ nvf }:
+{ nvf, djinnModule }:
 
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, options, ... }:
 
 let
-  inherit (lib) mkEnableOption mkIf mkOption types optional optionalString;
+  inherit (lib) mkEnableOption mkIf mkMerge mkOption types optional optionalString;
 
   cfg = config.programs.shmulvim;
 
@@ -207,6 +207,9 @@ let
     }).neovim;
 
 in {
+  # Unconditional: programs.djinn.* always exists (same pattern as shmulcode/gsd).
+  imports = [ djinnModule ];
+
   options.programs.shmulvim = {
     enable = mkEnableOption "shmulvim Neovim configuration" // { default = true; };
 
@@ -328,6 +331,8 @@ in {
       keymap = mkOption { type = types.str;  default = "<leader>e"; };
     };
 
+    djinn.enable = mkEnableOption "djinn.nvim AI function generation inside shmulvim";
+
     extraConfig = mkOption {
       type    = types.lines;
       default = "";
@@ -335,7 +340,14 @@ in {
     };
   };
 
-  config = mkIf cfg.enable {
-    home.packages = optional cfg.installPackage shmulvimPackage;
-  };
+  config = mkMerge [
+    (mkIf cfg.enable {
+      home.packages = optional cfg.installPackage shmulvimPackage;
+    })
+    # Bridge (outside mkIf cfg.enable so a disabled parent resolves the child to false).
+    # mkDefault keeps programs.djinn.enable writable by hosts (mkForce false is the escape hatch).
+    (lib.optionalAttrs (options.programs ? djinn) {
+      programs.djinn.enable = lib.mkDefault (cfg.enable && cfg.djinn.enable);
+    })
+  ];
 }
